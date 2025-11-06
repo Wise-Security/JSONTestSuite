@@ -46,11 +46,16 @@ ENTRYPOINT ["<parser-executable>"]
 # Parser folder identifier (must match folder name)
 ParserName := test_<identifier>
 
-.PHONY: build
+.PHONY: build clean
 build:
 	# Build Docker image (use sudo if required)
 	@echo "Building image wisesecurity/$(ParserName)..."
 	@sudo docker build -t wisesecurity/$(ParserName) .
+
+clean:
+	# Remove the Docker image
+	@echo "Removing image wisesecurity/$(ParserName)..."
+	@sudo docker rmi wisesecurity/$(ParserName) || true
 ```
 
 ## Steps to Add a New Parser
