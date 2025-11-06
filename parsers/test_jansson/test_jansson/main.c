@@ -8,7 +8,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#import "jansson.h"
+#include "jansson.h"
 #include <sys/stat.h>
 #include <dirent.h>
 #include <stdio.h>
