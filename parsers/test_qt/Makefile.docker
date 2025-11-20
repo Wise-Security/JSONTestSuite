@@ -1,0 +1,15 @@
+ # Generic Docker build Makefile for C++ JSON parsers (Qt)
+ # Usage: make -f Makefile.docker
+
+ # Name of the output binary
+ TARGET := parser
+
+ all:
+	# Build using Qt qmake script
+	chmod +x build.sh && ./build.sh
+	# Rename output to parser
+	mv test_qt $(TARGET)
+
+ clean:
+	@echo "Cleaning build outputs..."
+	@rm -f $(TARGET) test_qt
