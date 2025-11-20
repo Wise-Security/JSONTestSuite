@@ -1,0 +1,21 @@
+ # Generic Docker build Makefile for C-based JSON parsers
+ # Usage: make -f Makefile.docker
+
+ # Name of the output binary
+ TARGET := parser
+
+ # Source files to compile
+ SRCS := jsonChecker20161111/JSON_checker.c jsonChecker20161111/jsonChecker/main.c
+
+ # Compiler and flags
+ CC := gcc
+ CFLAGS := -O2 -static -IjsonChecker20161111
+
+ all: $(TARGET)
+
+ $(TARGET): $(SRCS)
+	$(CC) $(CFLAGS) $(SRCS) -o $(TARGET)
+
+ clean:
+	@echo "Cleaning build outputs..."
+	@rm -f $(TARGET)
