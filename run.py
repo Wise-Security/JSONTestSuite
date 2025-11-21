@@ -67,14 +67,15 @@ class ResultEntry:
     def result_line(self) -> str:
         return f"{self.parser.name}\t{self.result.name}\t{self.test.name}"
 
-def load_parsers() -> [Parser]:
-    return [Parser(name.lower()[6:],
-                   f"wisesecurity/{name.lower()}")
-            for name in os.listdir(PARSERS_DIR)
-            if os.path.isdir(os.path.join(PARSERS_DIR, name))
+def load_parsers(parsers_dir:str) -> [Parser]:
+    return [Parser(name.lower()[5:],
+            f"wisesecurity/{name.lower()}")
+            for name in os.listdir(parsers_dir)
+            if os.path.isdir(os.path.join(parsers_dir, name))
             and name.startswith("test_")]
 
 def execute_test(parser:Parser, test:TestParse) -> ParseResult:
+    logging.debug("subprocess: %r %r", parser, test)
     try:
         status = subprocess.call([
                     "sudo",
@@ -83,7 +84,7 @@ def execute_test(parser:Parser, test:TestParse) -> ParseResult:
                     "--rm",
                     "-v",
                     f"{TEST_CASES_DIR_PATH}:/workspace:ro",
-                    f"wisesecurity/{parser.container}",
+                    f"{parser.container}",
                     test.name
                 ],
                 stdin=None,
@@ -176,6 +177,7 @@ def worker_run_task(task):
     result = run_task(task)
     WORKER_WRITER.writerow([result.parser.name, result.result.name,
         result.test.name])
+    WORKER_FILE.flush()
 
 @click.command()
 @click.argument('restrict_to_path', required=False,
@@ -198,10 +200,12 @@ def main(restrict_to_path, filter_names, jobs, verbose):
 
     # Discover tests and parsers
     tests = discover_tests(TEST_CASES_DIR_PATH, restrict_to_path)
-    parsers = load_parsers()
+    parsers = load_parsers(PARSERS_DIR)
+    logging.info("Discovered %d parsers in path: %s", len(parsers), PARSERS_DIR)
     # Filter parsers by name if provided
     if filter_names:
         parsers = [p for p in parsers if p.name in filter_names]
+        logging.info("Got %d parsers after filtering", len(parsers))
 
     # Run tests with multiprocessing
     tasks = product(parsers, tests)
@@ -233,7 +237,7 @@ def main(restrict_to_path, filter_names, jobs, verbose):
             for fname in os.listdir("/tmp"):
                 if not (fname.startswith('worker_') and fname.endswith('.csv')):
                     continue
-                path = os.path.join(RESULTS_DIR_PATH, fname)
+                path = os.path.join("/tmp", fname)
                 logging.debug("Merging file %s", path)
                 with open(path, 'rb') as in_file:
                     shutil.copyfileobj(in_file, out_file)
